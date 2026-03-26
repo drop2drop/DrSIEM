@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elastic SIEM – Security Operations Center</title>
+  <meta name="description" content="Elastic Stack SIEM connectivity dashboard for real-time threat detection, alerting, and security event analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+          <path d="M8 16 Q12 8 16 16 Q20 24 24 16" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <circle cx="8" cy="16" r="2.5" fill="#fff"/>
+          <circle cx="24" cy="16" r="2.5" fill="#fff"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#00bcd4"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">Elastic SIEM</span>
+        <span class="logo-sub">Security Operations</span>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" title="Collapse sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="sidebar-section-label">MAIN MENU</div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </span>
+      <span class="nav-label">Dashboard</span>
+      <span class="nav-badge new">LIVE</span>
+    </a>
+    <a href="#" class="nav-item" data-page="alerts" id="nav-alerts">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </span>
+      <span class="nav-label">Alerts</span>
+      <span class="nav-badge critical" id="alert-count-badge">12</span>
+    </a>
+    <a href="#" class="nav-item" data-page="detections" id="nav-detections">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <span class="nav-label">Detections</span>
+    </a>
+    <a href="#" class="nav-item" data-page="events" id="nav-events">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </span>
+      <span class="nav-label">Events</span>
+    </a>
+    <a href="#" class="nav-item" data-page="hosts" id="nav-hosts">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+      </span>
+      <span class="nav-label">Hosts</span>
+    </a>
+    <a href="#" class="nav-item" data-page="network" id="nav-network">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </span>
+      <span class="nav-label">Network</span>
+    </a>
+    <a href="#" class="nav-item" data-page="timeline" id="nav-timeline">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </span>
+      <span class="nav-label">Timeline</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-section-label">CONFIGURATION</div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item" data-page="connection" id="nav-connection">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </span>
+      <span class="nav-label">Connection</span>
+      <span class="nav-badge" id="conn-status-badge">●</span>
+    </a>
+    <a href="#" class="nav-item" data-page="rules" id="nav-rules">
+      <span class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <span class="nav-label">Detection Rules</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="cluster-status">
+      <div class="cluster-dot" id="clusterDot"></div>
+      <div class="cluster-info">
+        <span class="cluster-name" id="clusterNameFooter">Not Connected</span>
+        <span class="cluster-health" id="clusterHealth">–</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="breadcrumb" id="breadcrumb">Security Operations Center</div>
+    </div>
+    <div class="topbar-right">
+      <div class="time-range-selector">
+        <button class="time-btn" data-range="15m">15m</button>
+        <button class="time-btn active" data-range="1h">1h</button>
+        <button class="time-btn" data-range="24h">24h</button>
+        <button class="time-btn" data-range="7d">7d</button>
+      </div>
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search events, IPs, hostnames…" />
+      </div>
+      <button class="btn-icon" title="Refresh" id="refreshBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <div class="user-avatar" title="Admin">A</div>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <main class="content" id="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="stat-cards">
+        <div class="stat-card critical">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value" id="totalAlerts">247</div>
+            <div class="stat-label">Total Alerts (1h)</div>
+            <div class="stat-delta up">↑ 18% vs last hour</div>
+          </div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value" id="openCases">34</div>
+            <div class="stat-label">Open Cases</div>
+            <div class="stat-delta down">↓ 4% vs yesterday</div>
+          </div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value" id="activeHosts">1,284</div>
+            <div class="stat-label">Active Hosts</div>
+            <div class="stat-delta up">↑ 12 new today</div>
+          </div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value" id="rulesActive">156</div>
+            <div class="stat-label">Active Rules</div>
+            <div class="stat-delta up">↑ 3 added this week</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3>Alert Severity Over Time</h3>
+            <div class="chart-legend">
+              <span class="legend-dot critical"></span><span>Critical</span>
+              <span class="legend-dot high"></span><span>High</span>
+              <span class="legend-dot medium"></span><span>Medium</span>
+            </div>
+          </div>
+          <canvas id="alertTimeChart" height="120"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>Alert Distribution</h3></div>
+          <canvas id="alertPieChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header"><h3>Top Attack Tactics (MITRE ATT&CK)</h3></div>
+          <canvas id="mitreChart" height="200"></canvas>
+        </div>
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3>Recent Critical Alerts</h3>
+            <span class="tag tag-live pulse">● LIVE</span>
+          </div>
+          <div class="alerts-mini-list" id="recentAlertsList"></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card full">
+          <div class="chart-header">
+            <h3>Network Traffic Anomalies</h3>
+            <div class="chart-legend">
+              <span class="legend-dot info"></span><span>Inbound</span>
+              <span class="legend-dot warning"></span><span>Outbound</span>
+            </div>
+          </div>
+          <canvas id="networkChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS PAGE -->
+    <div id="page-alerts" class="page">
+      <div class="page-toolbar">
+        <div class="toolbar-left">
+          <select class="select-input" id="alertSeverityFilter">
+            <option value="">All Severities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select class="select-input" id="alertStatusFilter">
+            <option value="">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="acknowledged">Acknowledged</option>
+            <option value="closed">Closed</option>
+          </select>
+          <input type="text" class="text-input" id="alertSearch" placeholder="Filter alerts…" />
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" id="exportAlertsBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn btn-primary" id="refreshAlertsBtn">Refresh</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="alertsTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAllAlerts" /></th>
+              <th>Severity</th>
+              <th>Rule Name</th>
+              <th>Host</th>
+              <th>Source IP</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DETECTIONS PAGE -->
+    <div id="page-detections" class="page">
+      <div class="page-toolbar">
+        <div class="toolbar-left">
+          <input type="text" class="text-input" id="ruleSearch" placeholder="Search rules…" style="width:280px" />
+          <select class="select-input" id="ruleTagFilter">
+            <option value="">All Tags</option>
+            <option value="malware">Malware</option>
+            <option value="credential">Credential Access</option>
+            <option value="lateral">Lateral Movement</option>
+            <option value="exfil">Exfiltration</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" id="newRuleBtn">+ New Rule</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="detectionsTable">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Rule Name</th>
+              <th>Severity</th>
+              <th>MITRE Tactic</th>
+              <th>Tags</th>
+              <th>Last Match</th>
+              <th>Total Matches</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="detectionsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EVENTS PAGE -->
+    <div id="page-events" class="page">
+      <div class="kql-bar">
+        <div class="kql-label">KQL</div>
+        <input type="text" id="kqlInput" class="kql-input" placeholder="event.category: network AND event.action: connection_attempted" />
+        <button class="btn btn-primary kql-btn" id="kqlSearch">Search</button>
+      </div>
+      <div class="events-meta">
+        <span id="eventCount">Showing 50 of 128,492 events</span>
+        <div class="toolbar-right">
+          <select class="select-input" id="eventIndexFilter">
+            <option>logs-*</option>
+            <option>filebeat-*</option>
+            <option>winlogbeat-*</option>
+            <option>auditbeat-*</option>
+            <option>packetbeat-*</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="eventsTable">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Host</th>
+              <th>Event Category</th>
+              <th>Action</th>
+              <th>Source</th>
+              <th>Destination</th>
+              <th>Index</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HOSTS PAGE -->
+    <div id="page-hosts" class="page">
+      <div class="page-toolbar">
+        <div class="toolbar-left">
+          <input type="text" class="text-input" id="hostSearch" placeholder="Search hosts…" />
+          <select class="select-input" id="hostOsFilter">
+            <option value="">All OS</option>
+            <option value="windows">Windows</option>
+            <option value="linux">Linux</option>
+            <option value="macos">macOS</option>
+          </select>
+        </div>
+      </div>
+      <div class="hosts-grid" id="hostsGrid"></div>
+    </div>
+
+    <!-- NETWORK PAGE -->
+    <div id="page-network" class="page">
+      <div class="charts-row">
+        <div class="chart-card full">
+          <div class="chart-header"><h3>Top Network Flows</h3></div>
+          <canvas id="networkFlowChart" height="140"></canvas>
+        </div>
+      </div>
+      <div class="page-toolbar" style="margin-top:16px">
+        <div class="toolbar-left">
+          <input type="text" class="text-input" id="networkFilter" placeholder="Filter by IP, port…" />
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="networkTable">
+          <thead>
+            <tr>
+              <th>Source IP</th>
+              <th>Dest IP</th>
+              <th>Port</th>
+              <th>Protocol</th>
+              <th>Bytes TX</th>
+              <th>Bytes RX</th>
+              <th>Duration</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody id="networkTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIMELINE PAGE -->
+    <div id="page-timeline" class="page">
+      <div class="timeline-container">
+        <div class="timeline-header">
+          <h2>Investigation Timeline</h2>
+          <p class="timeline-subtitle">Drag alerts and events to build an investigation story</p>
+        </div>
+        <div class="timeline-events" id="timelineEvents"></div>
+      </div>
+    </div>
+
+    <!-- CONNECTION PAGE -->
+    <div id="page-connection" class="page">
+      <div class="connection-grid">
+        <div class="conn-card">
+          <h3 class="conn-card-title">Elasticsearch Cluster</h3>
+          <div class="form-group">
+            <label class="form-label">Cluster URL</label>
+            <input type="text" class="text-input full" id="esUrl" placeholder="https://my-cluster.es.us-east-1.aws.cloud.es.io:443" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Authentication</label>
+            <div class="auth-tabs">
+              <button class="auth-tab active" data-auth="apikey">API Key</button>
+              <button class="auth-tab" data-auth="basic">Basic Auth</button>
+              <button class="auth-tab" data-auth="token">Bearer Token</button>
+            </div>
+          </div>
+          <div id="auth-apikey" class="auth-panel active">
+            <div class="form-group">
+              <label class="form-label">API Key ID</label>
+              <input type="text" class="text-input full" id="apiKeyId" placeholder="VuaCfGcBCdbkQm-e5aOx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Key Secret</label>
+              <input type="password" class="text-input full" id="apiKeySecret" placeholder="••••••••••••••••" />
+            </div>
+          </div>
+          <div id="auth-basic" class="auth-panel">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" class="text-input full" id="esUsername" placeholder="elastic" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" class="text-input full" id="esPassword" placeholder="••••••••" />
+            </div>
+          </div>
+          <div id="auth-token" class="auth-panel">
+            <div class="form-group">
+              <label class="form-label">Bearer Token</label>
+              <input type="password" class="text-input full" id="bearerToken" placeholder="••••••••••••••••••••" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Index Pattern</label>
+            <input type="text" class="text-input full" id="indexPattern" value="logs-*,filebeat-*,winlogbeat-*" />
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" id="testConnBtn">Test Connection</button>
+            <button class="btn btn-primary" id="saveConnBtn">Save & Connect</button>
+          </div>
+          <div id="connTestResult" class="conn-test-result hidden"></div>
+        </div>
+
+        <div class="conn-card">
+          <h3 class="conn-card-title">Kibana / Security App</h3>
+          <div class="form-group">
+            <label class="form-label">Kibana URL</label>
+            <input type="text" class="text-input full" id="kibanaUrl" placeholder="https://my-cluster.kb.us-east-1.aws.cloud.es.io:443" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Space</label>
+            <input type="text" class="text-input full" id="kibanaSpace" placeholder="default" value="default" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fleet Server URL (optional)</label>
+            <input type="text" class="text-input full" id="fleetUrl" placeholder="https://fleet-server:8220" />
+          </div>
+          <div class="cluster-info-panel" id="clusterInfoPanel">
+            <div class="info-row">
+              <span class="info-key">Cluster Name</span>
+              <span class="info-val" id="infoClusterName">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Cluster Status</span>
+              <span class="info-val" id="infoClusterStatus">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Nodes</span>
+              <span class="info-val" id="infoNodes">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">ES Version</span>
+              <span class="info-val" id="infoVersion">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Indices</span>
+              <span class="info-val" id="infoIndices">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Shards</span>
+              <span class="info-val" id="infoShards">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn-card full">
+          <h3 class="conn-card-title">Elastic Agent & Data Sources</h3>
+          <div class="agents-grid" id="agentsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULES PAGE -->
+    <div id="page-rules" class="page">
+      <div class="page-toolbar">
+        <div class="toolbar-left">
+          <input type="text" class="text-input" style="width:280px" id="ruleManagerSearch" placeholder="Search detection rules…" />
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" id="importRulesBtn">Import Rules</button>
+          <button class="btn btn-primary" id="createRuleBtn">+ Create Rule</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Enabled</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Severity</th>
+              <th>Index</th>
+              <th>Schedule</th>
+              <th>Last Run</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Alert Detail</h3>
+      <button class="btn-icon" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
